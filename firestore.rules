@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isActiveFarmMember(farmId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc().data.active == true
+        && userDoc().data.farmId == farmId;
+    }
+
+    // Individual user profile (30-40 authorized farm staff/members)
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    // Shared centralized farm workspace
+    match /farms/{farmId} {
+      allow read, write: if isActiveFarmMember(farmId);
+
+      match /{subcollection}/{docId} {
+        allow read, write: if isActiveFarmMember(farmId);
+      }
+    }
+  }
+}

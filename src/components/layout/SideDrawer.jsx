@@ -1,0 +1,206 @@
+import React from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import {
+  LayoutGrid,
+  LogOut,
+  Settings,
+  X,
+} from 'lucide-react';
+import {
+  BackupIcon,
+  CowIcon,
+  FeedIcon,
+  FinanceIcon,
+  GoatIcon,
+  RemindersIcon,
+  ReportsIcon,
+} from '../common/FarmIcons';
+import { useAuth } from '../../context/AuthContext';
+import { useFarmData } from '../../context/FarmDataContext';
+import { daysUntil } from '../../utils/dateHelpers';
+
+const NAV_ITEMS = [
+  { to: '/', label: 'Dashboard', subtitle: 'Farm overview & alerts', icon: LayoutGrid },
+  { to: '/dairy', label: 'Dairy Management', subtitle: 'Cattle & milk records', icon: CowIcon },
+  { to: '/goats', label: 'Goat Management', subtitle: 'Breeding & batch sales', icon: GoatIcon },
+  { to: '/feed', label: 'Feed Management', subtitle: 'Fodder & rations', icon: FeedIcon },
+  { to: '/finance', label: 'Finance & Ledger', subtitle: 'Income & expenses', icon: FinanceIcon },
+  { to: '/reminders', label: 'Reminders & Alerts', subtitle: 'Vaccination & breeding', icon: RemindersIcon, showBadge: true },
+  { to: '/reports', label: 'Reports & Analytics', subtitle: 'Profit & production yield', icon: ReportsIcon },
+  { to: '/settings', label: 'Settings & Profile', subtitle: 'Account & password', icon: Settings },
+  { to: '/backup', label: 'Backup & Restore', subtitle: 'Cloud sync & protection', icon: BackupIcon },
+];
+
+export default function SideDrawer({ open, onClose }) {
+  const { user, logout } = useAuth();
+  const { reminders } = useFarmData();
+  const navigate = useNavigate();
+
+  const dueCount = (reminders || []).filter((r) => {
+    if (r.isDone) return false;
+    const diff = daysUntil(r.dueDate);
+    return diff !== null && diff <= 7;
+  }).length;
+
+  async function handleLogout() {
+    onClose();
+    await logout();
+    navigate('/login');
+  }
+
+  if (!open) return null;
+
+  const initial = (user?.name || user?.email || 'M')[0].toUpperCase();
+
+  return (
+    <div className="no-print fixed inset-0 z-50 flex">
+      <div
+        className="fixed inset-0 bg-black/45 backdrop-blur-[1px]"
+        onClick={onClose}
+      />
+
+      <aside className="relative z-10 flex h-full w-80 max-w-[85vw] flex-col bg-white shadow-2xl">
+        {/* Natural, professional Drawer Header */}
+        <div
+          className="px-5 pt-6 pb-5 text-white"
+          style={{
+            background: 'linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%)',
+          }}
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full overflow-hidden bg-white shadow-md ring-2 ring-white/50">
+                <img
+                  src="/icons/farmmate-logo.jpg?v=2"
+                  alt="Murugan FarmMate"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-base font-bold text-white tracking-tight leading-snug">
+                  Murugan FarmMate
+                </h2>
+                <p className="text-xs text-white/80 font-medium">Dairy & Goat Farm</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-full p-1.5 text-white/80 active:bg-white/15"
+              aria-label="Close menu"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+
+          {/* Clean User Profile Card with Avatar / Photo */}
+          <div
+            onClick={() => {
+              onClose();
+              navigate('/settings');
+            }}
+            className="mt-4 flex cursor-pointer items-center gap-3 rounded-2xl bg-white/15 p-3 backdrop-blur-xs transition hover:bg-white/20 active:scale-[0.99]"
+            title="Manage Profile & Settings"
+          >
+            {user?.photoURL ? (
+              <img
+                src={user.photoURL}
+                alt={user?.name || 'User'}
+                className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-white/80 shadow-sm"
+              />
+            ) : (
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white font-bold text-emerald-900 shadow-sm text-sm">
+                {initial}
+              </div>
+            )}
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-bold text-white capitalize leading-tight">
+                {user?.name || 'Farm Member'}
+              </div>
+              <div className="truncate text-xs font-normal text-white/80 mt-0.5">
+                {user?.email || 'Active Workspace'}
+              </div>
+            </div>
+            <div className="text-white/70 hover:text-white">
+              <Settings className="h-4 w-4" />
+            </div>
+          </div>
+        </div>
+
+        {/* Navigation Links with soft icon boxes & subtitles */}
+        <nav className="flex-1 overflow-y-auto px-2.5 py-3">
+          <ul className="space-y-1">
+            {NAV_ITEMS.map(({ to, label, subtitle, icon: Icon, showBadge }) => (
+              <li key={to}>
+                <NavLink
+                  to={to}
+                  end={to === '/'}
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `flex items-center justify-between rounded-xl px-2.5 py-2.5 transition-colors ${
+                      isActive ? 'bg-[var(--primary)]/10' : 'hover:bg-slate-50'
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                            isActive
+                              ? 'bg-[var(--primary)] text-white shadow-xs'
+                              : 'bg-slate-100 text-slate-700'
+                          }`}
+                        >
+                          <Icon className="h-5 w-5" />
+                        </span>
+                        <span className="min-w-0">
+                          <span
+                            className={`block truncate text-sm ${
+                              isActive
+                                ? 'font-bold text-[var(--primary-text)]'
+                                : 'font-semibold text-[var(--text-primary)]'
+                            }`}
+                          >
+                            {label}
+                          </span>
+                          <span
+                            className={`block truncate text-[11px] ${
+                              isActive ? 'text-[var(--primary-text)]' : 'text-[var(--text-muted)]'
+                            }`}
+                          >
+                            {subtitle}
+                          </span>
+                        </span>
+                      </span>
+                      {showBadge && dueCount > 0 && (
+                        <span
+                          className="ml-2 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold text-white"
+                          style={{ backgroundColor: 'var(--accent)' }}
+                        >
+                          {dueCount}
+                        </span>
+                      )}
+                    </>
+                  )}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* Clean, natural Footer */}
+        <div className="border-t border-gray-100 p-4">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-100 active:scale-[0.99] transition-all"
+          >
+            <LogOut className="h-4 w-4" />
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+  );
+}
