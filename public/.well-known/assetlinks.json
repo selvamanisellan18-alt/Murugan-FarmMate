@@ -1,0 +1,14 @@
+[
+    {
+        "relation": [
+            "delegate_permission/common.handle_all_urls"
+        ],
+        "target": {
+            "namespace": "android_app",
+            "package_name": "app.vercel.murugan_farmmate.twa",
+            "sha256_cert_fingerprints": [
+                "E4:52:F7:80:53:21:8D:02:DB:E8:DE:A6:7C:3C:B6:BD:58:51:C0:F0:BF:51:31:90:2E:6A:73:8C:37:7C:FF:FF"
+            ]
+        }
+    }
+]

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutGrid,
@@ -15,6 +15,7 @@ import {
   RemindersIcon,
   ReportsIcon,
 } from '../common/FarmIcons';
+import ConfirmDialog from '../common/ConfirmDialog';
 import { useAuth } from '../../context/AuthContext';
 import { useFarmData } from '../../context/FarmDataContext';
 import { daysUntil } from '../../utils/dateHelpers';
@@ -35,6 +36,7 @@ export default function SideDrawer({ open, onClose }) {
   const { user, logout } = useAuth();
   const { reminders } = useFarmData();
   const navigate = useNavigate();
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   const dueCount = (reminders || []).filter((r) => {
     if (r.isDone) return false;
@@ -42,7 +44,12 @@ export default function SideDrawer({ open, onClose }) {
     return diff !== null && diff <= 7;
   }).length;
 
-  async function handleLogout() {
+  function handleLogoutClick() {
+    setShowLogoutConfirm(true);
+  }
+
+  async function handleConfirmLogout() {
+    setShowLogoutConfirm(false);
     onClose();
     await logout();
     navigate('/login');
@@ -193,14 +200,25 @@ export default function SideDrawer({ open, onClose }) {
         <div className="border-t border-gray-100 p-4">
           <button
             type="button"
-            onClick={handleLogout}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-100 active:scale-[0.99] transition-all"
+            onClick={handleLogoutClick}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-100 active:scale-[0.99] transition-all cursor-pointer"
           >
             <LogOut className="h-4 w-4" />
             <span>Sign Out</span>
           </button>
         </div>
       </aside>
+
+      <ConfirmDialog
+        open={showLogoutConfirm}
+        title="Sign Out of Murugan FarmMate?"
+        message="Are you sure you want to sign out of your account? You will need to enter your email and password to access the farm workspace again."
+        confirmLabel="Yes, Sign Out"
+        cancelLabel="Stay Signed In"
+        icon={LogOut}
+        onConfirm={handleConfirmLogout}
+        onCancel={() => setShowLogoutConfirm(false)}
+      />
     </div>
   );
 }
