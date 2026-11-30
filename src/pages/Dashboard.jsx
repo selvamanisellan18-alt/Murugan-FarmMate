@@ -16,13 +16,12 @@ import {
   ReportsIcon,
 } from '../components/common/FarmIcons';
 import { useFarmData } from '../context/FarmDataContext';
+import { useLanguage } from '../context/LanguageContext';
 import Milk7DaysChart from '../components/charts/Milk7DaysChart';
 import {
   formatCurrency,
   formatDisplayDate,
-  formatHeroDate,
   getCurrentMonthISO,
-  getGreeting,
   getTodayISO,
   isWithinCurrentWeek,
 } from '../utils/dateHelpers';
@@ -30,6 +29,7 @@ import {
 export default function Dashboard() {
   const navigate = useNavigate();
   const { animals, milkLogs, transactions, reminders } = useFarmData();
+  const { language, t, formatLocalizedDate, getLocalizedGreeting } = useLanguage();
 
   const todayISO = getTodayISO();
   const currentMonth = getCurrentMonthISO();
@@ -90,73 +90,73 @@ export default function Dashboard() {
     () => [
       {
         to: '/dairy',
-        title: 'Dairy Management',
-        subtitle: 'Cows & milk production',
+        title: t('dairyManagement'),
+        subtitle: t('dairySubtitle'),
         icon: CowIcon,
         gradient: 'from-emerald-600 to-teal-800',
-        badge: `${stats.cowsTotal} Cattle · ${stats.cowsMilking} Milking`,
+        badge: `${stats.cowsTotal} ${t('cowsAndCattle')} · ${stats.cowsMilking} ${t('milking')}`,
       },
       {
         to: '/goats',
-        title: 'Goat Management',
-        subtitle: 'Breeding & batch sales',
+        title: t('goatManagement'),
+        subtitle: t('goatSubtitle'),
         icon: GoatIcon,
         gradient: 'from-amber-600 to-orange-700',
-        badge: `${stats.goatsTotal} Goats · ${stats.goatsFemale} F / ${stats.goatsMale} M`,
+        badge: `${stats.goatsTotal} ${t('goatFarm')} · ${stats.goatsFemale} ${t('female')} / ${stats.goatsMale} ${t('male')}`,
       },
       {
         to: '/feed',
-        title: 'Feed Management',
-        subtitle: 'Fodder stock & rations',
+        title: t('feedManagement'),
+        subtitle: t('feedSubtitle'),
         icon: FeedIcon,
         gradient: 'from-lime-600 to-emerald-700',
-        badge: 'Nutrition & Feed',
+        badge: t('feedSubtitle'),
       },
       {
         to: '/finance',
-        title: 'Finance & Accounts',
-        subtitle: 'Income, expense & ledger',
+        title: t('financeAccounts'),
+        subtitle: t('financeSubtitle'),
         icon: FinanceIcon,
         gradient: 'from-teal-600 to-emerald-900',
-        badge: `Net: ${formatCurrency(stats.monthProfit)}`,
+        badge: `${t('profitThisMonth')}: ${formatCurrency(stats.monthProfit)}`,
       },
       {
         to: '/reminders',
-        title: 'Reminders & Alerts',
-        subtitle: 'Vaccination & breeding',
+        title: t('remindersAlerts'),
+        subtitle: t('remindersSubtitle'),
         icon: RemindersIcon,
         gradient: 'from-rose-500 to-red-600',
         badge:
           stats.weekReminders.length > 0
-            ? `${stats.weekReminders.length} Due this week`
-            : 'All tasks up to date',
+            ? `${stats.weekReminders.length} ${t('dueThisWeek')}`
+            : t('allGood'),
       },
       {
         to: '/reports',
-        title: 'Reports & Analytics',
-        subtitle: 'Profit & production analysis',
+        title: t('reportsAnalytics'),
+        subtitle: t('reportsSubtitle'),
         icon: ReportsIcon,
         gradient: 'from-indigo-600 to-blue-700',
-        badge: 'Monthly Analytics',
+        badge: t('reportsSubtitle'),
       },
       {
         to: '/settings',
-        title: 'Settings & Profile',
-        subtitle: 'User details & password',
+        title: t('settingsProfile'),
+        subtitle: t('settingsSubtitle'),
         icon: Settings,
         gradient: 'from-purple-600 to-indigo-700',
-        badge: 'User & Security',
+        badge: t('settingsSubtitle'),
       },
       {
         to: '/backup',
-        title: 'Backup & Restore',
-        subtitle: 'Cloud sync & data protection',
+        title: t('backupRestore'),
+        subtitle: t('backupSubtitle'),
         icon: BackupIcon,
         gradient: 'from-cyan-600 to-blue-600',
-        badge: 'Google Cloud Synced',
+        badge: t('backupSubtitle'),
       },
     ],
-    [stats]
+    [stats, t, language]
   );
 
   return (
@@ -168,23 +168,23 @@ export default function Dashboard() {
           background: 'linear-gradient(155deg, var(--primary) 0%, var(--primary-light) 100%)',
         }}
       >
-        <p className="text-xs font-medium text-white/85">{getGreeting()}</p>
-        <h2 className="mt-0.5 text-lg font-bold tracking-tight">{formatHeroDate()}</h2>
+        <p className="text-xs font-medium text-white/85">{getLocalizedGreeting()}</p>
+        <h2 className="mt-0.5 text-lg font-bold tracking-tight">{formatLocalizedDate()}</h2>
 
         <div className="mt-4 grid grid-cols-2 items-center">
           <div className="pr-3">
-            <div className="text-[11px] font-medium text-white/80">Today&apos;s milk</div>
+            <div className="text-[11px] font-medium text-white/80">{t('todaysMilk')}</div>
             <div className="mt-1 text-2xl font-bold">{stats.todayTotalMilk} L</div>
             <div className="mt-1 text-[11px] text-white/85">
-              Cow {stats.todayCowMilk} · Goat {stats.todayGoatMilk}
+              {t('cow')} {stats.todayCowMilk} · {t('goat')} {stats.todayGoatMilk}
             </div>
           </div>
 
           <div className="border-l border-white/25 pl-4">
-            <div className="text-[11px] font-medium text-white/80">Profit this month</div>
+            <div className="text-[11px] font-medium text-white/80">{t('profitThisMonth')}</div>
             <div className="mt-1 text-2xl font-bold">{formatCurrency(stats.monthProfit)}</div>
             <div className="mt-1 text-[11px] text-white/85">
-              In {formatCurrency(stats.monthIncome)} · Out {formatCurrency(stats.monthExpense)}
+              {t('in')} {formatCurrency(stats.monthIncome)} · {t('out')} {formatCurrency(stats.monthExpense)}
             </div>
           </div>
         </div>
@@ -201,12 +201,12 @@ export default function Dashboard() {
             <CowIcon className="h-6 w-6" />
           </span>
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold text-[var(--text-muted)]">Cows &amp; Cattle</div>
+            <div className="text-xs font-semibold text-[var(--text-muted)]">{t('cowsAndCattle')}</div>
             <div className="text-xl font-black leading-tight text-[var(--text-primary)]">
               {stats.cowsTotal}
             </div>
             <div className="truncate text-[11px] font-medium text-[var(--text-muted)]">
-              {stats.cowsMilking} milking · {stats.cowsDry} dry
+              {stats.cowsMilking} {t('milking')} · {stats.cowsDry} {t('dry')}
             </div>
           </div>
         </button>
@@ -220,12 +220,12 @@ export default function Dashboard() {
             <GoatIcon className="h-6 w-6" />
           </span>
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold text-[var(--text-muted)]">Goat Farm</div>
+            <div className="text-xs font-semibold text-[var(--text-muted)]">{t('goatFarm')}</div>
             <div className="text-xl font-black leading-tight text-[var(--text-primary)]">
               {stats.goatsTotal}
             </div>
             <div className="truncate text-[11px] font-medium text-[var(--text-muted)]">
-              {stats.goatsFemale} female · {stats.goatsMale} male
+              {stats.goatsFemale} {t('female')} · {stats.goatsMale} {t('male')}
             </div>
           </div>
         </button>
@@ -237,13 +237,13 @@ export default function Dashboard() {
         className="cursor-pointer rounded-2xl border border-[var(--border-color)] bg-white p-4 shadow-2xs"
       >
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-[var(--text-primary)]">Alerts</h3>
+          <h3 className="text-sm font-bold text-[var(--text-primary)]">{t('alerts')}</h3>
           {stats.weekReminders.length > 0 && (
             <span
               className="rounded-full px-2 py-0.5 text-[11px] font-bold text-white"
               style={{ backgroundColor: 'var(--accent)' }}
             >
-              {stats.weekReminders.length} due
+              {stats.weekReminders.length} {t('dueThisWeek')}
             </span>
           )}
         </div>
@@ -257,8 +257,8 @@ export default function Dashboard() {
               <CheckCircle2 className="h-5 w-5" />
             </span>
             <div>
-              <div className="text-sm font-semibold text-[var(--text-primary)]">All good</div>
-              <div className="text-xs text-[var(--text-muted)]">Nothing due this week</div>
+              <div className="text-sm font-semibold text-[var(--text-primary)]">{t('allGood')}</div>
+              <div className="text-xs text-[var(--text-muted)]">{t('nothingDue')}</div>
             </div>
           </div>
         ) : (
@@ -288,11 +288,11 @@ export default function Dashboard() {
       <section className="pt-2">
         <div className="mb-3 flex items-center justify-between">
           <div>
-            <h3 className="text-base font-bold text-[var(--text-primary)]">Farm Modules</h3>
-            <p className="text-xs text-[var(--text-muted)]">Core operations &amp; management</p>
+            <h3 className="text-base font-bold text-[var(--text-primary)]">{t('dashboard')}</h3>
+            <p className="text-xs text-[var(--text-muted)]">{t('farmOverview')}</p>
           </div>
           <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
-            {modules.length} Modules
+            {modules.length} {t('reportsAnalytics')}
           </span>
         </div>
 

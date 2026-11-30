@@ -119,7 +119,7 @@ export default function FeedManagement() {
             subtitle="Tap + Stock In to record fodder/concentrate purchases (auto-logs expense)."
           />
         ) : (
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 md:gap-3">
             {stockBalances.map((item) => (
               <div
                 key={`${item.itemName}_${item.unit}`}
@@ -147,7 +147,7 @@ export default function FeedManagement() {
       {sortedLogs.length > 0 && (
         <section>
           <h2 className="mb-2 text-sm font-bold text-[var(--text-primary)]">Feed Activity Log</h2>
-          <div className="space-y-2">
+          <div className="space-y-2 sm:grid sm:grid-cols-2 sm:gap-3 sm:space-y-0">
             {sortedLogs.map((log) => {
               const isIn = log.type !== 'out';
               return (
@@ -217,7 +217,7 @@ export default function FeedManagement() {
         </section>
       )}
 
-      <div className="fixed right-4 bottom-5 z-20 flex flex-col items-end gap-2.5">
+      <div className="fixed right-4 bottom-5 sm:right-6 sm:bottom-6 z-20 flex flex-col items-end gap-2.5">
         <FloatingActionBtn icon={Plus} label="Stock In" onClick={() => openModal('in')} />
         <FloatingActionBtn
           icon={Minus}

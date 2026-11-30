@@ -124,7 +124,7 @@ export default function FinancePage({ registerExport }) {
           subtitle="Tap + Income or - Expense below to log farm transactions."
         />
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-2 sm:grid sm:grid-cols-2 sm:gap-3 sm:space-y-0">
           {filtered.map((txn) => {
             const isExpense = txn.type === 'expense';
             return (
@@ -174,7 +174,7 @@ export default function FinancePage({ registerExport }) {
       )}
 
       {/* Vertically stacked + Income (green) and - Expense (red) matching screenshot */}
-      <div className="fixed right-4 bottom-5 z-20 flex flex-col items-end gap-2.5">
+      <div className="fixed right-4 bottom-5 sm:right-6 sm:bottom-6 z-20 flex flex-col items-end gap-2.5">
         <FloatingActionBtn
           icon={Plus}
           label="Income"

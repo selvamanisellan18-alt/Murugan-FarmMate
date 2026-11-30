@@ -3,8 +3,10 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutGrid,
   LogOut,
+  Palette,
   Settings,
   X,
+  Languages,
 } from 'lucide-react';
 import {
   BackupIcon,
@@ -16,8 +18,11 @@ import {
   ReportsIcon,
 } from '../common/FarmIcons';
 import ConfirmDialog from '../common/ConfirmDialog';
+import LanguageModal from '../common/LanguageModal';
+import { applyTheme, getSavedThemeId, THEME_PRESETS } from '../../config/theme';
 import { useAuth } from '../../context/AuthContext';
 import { useFarmData } from '../../context/FarmDataContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { daysUntil } from '../../utils/dateHelpers';
 
 const NAV_ITEMS = [
@@ -32,11 +37,25 @@ const NAV_ITEMS = [
   { to: '/backup', label: 'Backup & Restore', subtitle: 'Cloud sync & protection', icon: BackupIcon },
 ];
 
-export default function SideDrawer({ open, onClose }) {
+export default function SideDrawer({ open, onClose, currentTheme, onThemeChange }) {
   const { user, logout } = useAuth();
   const { reminders } = useFarmData();
+  const { language, setLanguage, t } = useLanguage();
   const navigate = useNavigate();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [langModalOpen, setLangModalOpen] = useState(false);
+
+  const navItems = [
+    { to: '/', label: t('dashboard'), subtitle: t('farmOverview'), icon: LayoutGrid },
+    { to: '/dairy', label: t('dairyManagement'), subtitle: t('cattleAndMilkRecords'), icon: CowIcon },
+    { to: '/goats', label: t('goatManagement'), subtitle: t('breedingAndBatchSales'), icon: GoatIcon },
+    { to: '/feed', label: t('feedManagement'), subtitle: t('fodderAndRations'), icon: FeedIcon },
+    { to: '/finance', label: t('financeAccounts'), subtitle: t('incomeAndExpenses'), icon: FinanceIcon },
+    { to: '/reminders', label: t('remindersAlerts'), subtitle: t('vaccinationAndBreeding'), icon: RemindersIcon, showBadge: true },
+    { to: '/reports', label: t('reportsAnalytics'), subtitle: t('profitAndYield'), icon: ReportsIcon },
+    { to: '/settings', label: t('settingsProfile'), subtitle: t('accountAndPassword'), icon: Settings },
+    { to: '/backup', label: t('backupRestore'), subtitle: t('cloudSyncProtection'), icon: BackupIcon },
+  ];
 
   const dueCount = (reminders || []).filter((r) => {
     if (r.isDone) return false;
@@ -78,7 +97,7 @@ export default function SideDrawer({ open, onClose }) {
             <div className="flex items-center gap-3 min-w-0">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full overflow-hidden bg-white shadow-md ring-2 ring-white/50">
                 <img
-                  src="/icons/farmmate-logo.jpg?v=2"
+                  src="/icons/farmmate-logo.jpg?v=3"
                   alt="Murugan FarmMate"
                   className="h-full w-full object-cover"
                 />
@@ -137,7 +156,7 @@ export default function SideDrawer({ open, onClose }) {
         {/* Navigation Links with soft icon boxes & subtitles */}
         <nav className="flex-1 overflow-y-auto px-2.5 py-3">
           <ul className="space-y-1">
-            {NAV_ITEMS.map(({ to, label, subtitle, icon: Icon, showBadge }) => (
+            {navItems.map(({ to, label, subtitle, icon: Icon, showBadge }) => (
               <li key={to}>
                 <NavLink
                   to={to}
@@ -197,14 +216,72 @@ export default function SideDrawer({ open, onClose }) {
         </nav>
 
         {/* Clean, natural Footer */}
-        <div className="border-t border-gray-100 p-4">
+        <div className="border-t border-gray-100 p-4 space-y-3">
+          {/* Choose Language Button in Drawer */}
+          <button
+            type="button"
+            onClick={() => setLangModalOpen(true)}
+            className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/80 p-2.5 text-left transition-all hover:bg-slate-100 hover:border-slate-300 active:scale-[0.99] cursor-pointer"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white shadow-2xs font-bold text-xs"
+                style={{ backgroundColor: 'var(--primary)' }}
+              >
+                <Languages className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[var(--text-primary)] truncate">
+                  {language === 'ta' ? 'மொழியைத் தேர்ந்தெடுக்கவும்' : 'Choose Language'}
+                </div>
+                <div className="text-[10px] text-[var(--text-muted)] truncate">
+                  {language === 'ta' ? 'தமிழ்நாடு பண்ணை (Tamil Active)' : 'English (Primary)'}
+                </div>
+              </div>
+            </div>
+            <span className="flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-[var(--primary)] border border-slate-200 shadow-2xs">
+              {language === 'ta' ? 'தமிழ்' : 'English'}
+            </span>
+          </button>
+
+          {/* Theme Color Selector */}
+          <div className="flex items-center justify-between px-1">
+            <span className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+              <Palette className="h-4 w-4 text-[var(--primary)]" />
+              <span>Theme</span>
+            </span>
+            <div className="flex items-center gap-2.5">
+              {Object.values(THEME_PRESETS).map((t) => {
+                const isSelected = (currentTheme || getSavedThemeId()) === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      applyTheme(t.id);
+                      if (onThemeChange) onThemeChange(t.id);
+                    }}
+                    className={`h-6 w-6 rounded-full transition-all cursor-pointer ${
+                      isSelected
+                        ? 'ring-2 ring-offset-2 ring-[var(--primary)] scale-110 shadow-xs'
+                        : 'hover:scale-105 opacity-80 hover:opacity-100'
+                    }`}
+                    style={{ backgroundColor: t.primary }}
+                    title={t.name}
+                    aria-label={`Select ${t.name} theme`}
+                  />
+                );
+              })}
+            </div>
+          </div>
+
           <button
             type="button"
             onClick={handleLogoutClick}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-100 active:scale-[0.99] transition-all cursor-pointer"
           >
             <LogOut className="h-4 w-4" />
-            <span>Sign Out</span>
+            <span>{t('logout', 'Sign Out')}</span>
           </button>
         </div>
       </aside>
@@ -218,6 +295,12 @@ export default function SideDrawer({ open, onClose }) {
         icon={LogOut}
         onConfirm={handleConfirmLogout}
         onCancel={() => setShowLogoutConfirm(false)}
+      />
+
+      {/* Language Bottom Sheet / Modal */}
+      <LanguageModal
+        open={langModalOpen}
+        onClose={() => setLangModalOpen(false)}
       />
     </div>
   );

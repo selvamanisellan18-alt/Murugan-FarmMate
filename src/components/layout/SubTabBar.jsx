@@ -6,7 +6,7 @@ export default function SubTabBar({ tabs, activeTab, onChange }) {
       className="no-print sticky top-14 z-20 shadow-xs"
       style={{ backgroundColor: 'var(--primary)' }}
     >
-      <div className="mx-auto flex max-w-md items-center gap-1.5 overflow-x-auto px-3 py-2 no-scrollbar md:max-w-3xl lg:max-w-5xl">
+      <div className="mx-auto flex max-w-md items-center gap-1.5 overflow-x-auto px-3 py-2 no-scrollbar md:max-w-3xl md:px-5 lg:max-w-5xl">
         {tabs.map((tab) => {
           const isActive = tab.id === activeTab;
           const Icon = tab.icon;

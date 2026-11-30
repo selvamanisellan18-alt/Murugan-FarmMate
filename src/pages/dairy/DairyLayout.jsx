@@ -20,13 +20,13 @@ export default function DairyLayout() {
   const activeTab = DAIRY_TABS.some((t) => t.id === tabParam) ? tabParam : 'cows';
 
   return (
-    <div className="-mx-3 -mt-3">
+    <div className="-mx-3 -mt-3 md:-mx-5">
       <SubTabBar
         tabs={DAIRY_TABS}
         activeTab={activeTab}
         onChange={(tab) => setSearchParams({ tab }, { replace: true })}
       />
-      <div className="px-3 pt-4">
+      <div className="px-3 pt-4 md:px-5">
         {activeTab === 'cows' && <CowList species="Cow" />}
         {activeTab === 'milk' && <MilkLog species="Cow" />}
         {activeTab === 'breeding' && <BreedingList species="Cow" />}

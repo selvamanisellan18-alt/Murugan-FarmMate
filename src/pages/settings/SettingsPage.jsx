@@ -7,10 +7,12 @@ import {
   Database,
   Eye,
   EyeOff,
+  Globe,
   KeyRound,
   Lock,
   LogOut,
   Mail,
+  Palette,
   Phone,
   Save,
   Shield,
@@ -18,7 +20,9 @@ import {
   User,
 } from 'lucide-react';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
+import { applyTheme, getSavedThemeId, THEME_PRESETS } from '../../config/theme';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
 
 // Helper to resize & compress image files to compact base64 data URI (under 40KB)
@@ -64,6 +68,7 @@ function processImageFile(file) {
 
 export default function SettingsPage() {
   const { user, updateUserProfile, changePassword, updateUserEmail, logout } = useAuth();
+  const { language, setLanguage } = useLanguage();
   const toast = useToast();
   const navigate = useNavigate();
 
@@ -72,6 +77,13 @@ export default function SettingsPage() {
   // Active section tab: 'profile' | 'security' | 'workspace'
   const [activeTab, setActiveTab] = useState('profile');
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [selectedTheme, setSelectedTheme] = useState(getSavedThemeId);
+
+  function handleThemeSelect(themeId) {
+    applyTheme(themeId);
+    setSelectedTheme(themeId);
+    toast.success(`Theme updated to ${THEME_PRESETS[themeId]?.name || themeId}`);
+  }
 
   // Profile form state
   const [name, setName] = useState(user?.name || '');
@@ -263,6 +275,66 @@ export default function SettingsPage() {
                 Murugan FarmMate
               </span>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Dedicated App Language Card in Settings Module */}
+      <section className="rounded-2xl border border-[var(--border-color)] bg-white p-4 shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl shadow-2xs"
+              style={{ backgroundColor: 'var(--primary-soft)', color: 'var(--primary)' }}
+            >
+              <Globe className="h-5 w-5" />
+            </span>
+            <div>
+              <h3 className="text-sm font-bold text-[var(--text-primary)] leading-tight">
+                {language === 'ta' ? 'பயன்பாட்டு மொழி (Language)' : 'Choose Language'}
+              </h3>
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                {language === 'ta'
+                  ? 'முழு பயன்பாட்டுக்குமான மொழியை மாற்றவும்'
+                  : 'Select English or தமிழ் (Tamil) for the whole farm app'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={() => {
+                setLanguage('en');
+                toast.success('Language switched to English');
+              }}
+              className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
+                language === 'en'
+                  ? 'bg-[var(--primary)] text-white shadow-xs'
+                  : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <span className="font-mono text-[10px] opacity-80">EN</span>
+              <span>English</span>
+              {language === 'en' && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setLanguage('ta');
+                toast.success('மொழி தமிழுக்கு மாற்றப்பட்டது');
+              }}
+              className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
+                language === 'ta'
+                  ? 'bg-[var(--primary)] text-white shadow-xs'
+                  : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <span className="font-mono text-[10px] opacity-80">த</span>
+              <span>தமிழ்</span>
+              {language === 'ta' && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+            </button>
           </div>
         </div>
       </section>
@@ -546,6 +618,131 @@ export default function SettingsPage() {
                 <span className="text-[var(--text-muted)]">App Version</span>
                 <span className="font-medium text-slate-500">v1.0.0 (Production)</span>
               </div>
+            </div>
+          </section>
+
+          {/* App Language Selector Section */}
+          <section className="rounded-2xl border border-[var(--border-color)] bg-white p-5 shadow-2xs">
+            <div className="mb-4 flex items-center justify-between border-b border-[var(--border-color)] pb-3">
+              <div>
+                <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                  {language === 'ta' ? 'பயன்பாட்டு மொழி (Language)' : 'App Language'}
+                </h3>
+                <p className="text-xs text-[var(--text-muted)]">
+                  {language === 'ta'
+                    ? 'முழு பயன்பாட்டுக்குமான மொழியை மாற்றவும்'
+                    : 'Select your preferred language for the whole farm system.'}
+                </p>
+              </div>
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-[var(--primary)]">
+                <Globe className="h-4 w-4" />
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setLanguage('en');
+                  toast.success('Language changed to English');
+                }}
+                className={`flex items-center justify-between rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
+                  language === 'en'
+                    ? 'border-[var(--primary)] bg-[var(--primary-soft)]/40 ring-1 ring-[var(--primary)] shadow-xs'
+                    : 'border-slate-200 hover:border-slate-300 bg-white'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 font-bold text-xs text-emerald-800 border border-emerald-200">
+                    EN
+                  </span>
+                  <div>
+                    <div className="text-xs font-bold text-[var(--text-primary)]">English</div>
+                    <div className="text-[10px] text-[var(--text-muted)]">Primary farm language</div>
+                  </div>
+                </div>
+                {language === 'en' && (
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--primary)] text-white">
+                    <Check className="h-3 w-3 stroke-[3]" />
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setLanguage('ta');
+                  toast.success('மொழி தமிழுக்கு மாற்றப்பட்டது');
+                }}
+                className={`flex items-center justify-between rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
+                  language === 'ta'
+                    ? 'border-[var(--primary)] bg-[var(--primary-soft)]/40 ring-1 ring-[var(--primary)] shadow-xs'
+                    : 'border-slate-200 hover:border-slate-300 bg-white'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 font-bold text-xs text-amber-800 border border-amber-200">
+                    த
+                  </span>
+                  <div>
+                    <div className="text-xs font-bold text-[var(--text-primary)]">தமிழ் (Tamil)</div>
+                    <div className="text-[10px] text-[var(--text-muted)]">தமிழ்நாடு கால்நடை பண்ணை</div>
+                  </div>
+                </div>
+                {language === 'ta' && (
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--primary)] text-white">
+                    <Check className="h-3 w-3 stroke-[3]" />
+                  </span>
+                )}
+              </button>
+            </div>
+          </section>
+
+          {/* Color Theme Selector Section */}
+          <section className="rounded-2xl border border-[var(--border-color)] bg-white p-5 shadow-2xs">
+            <div className="mb-4 flex items-center justify-between border-b border-[var(--border-color)] pb-3">
+              <div>
+                <h3 className="text-sm font-bold text-[var(--text-primary)]">Color Theme</h3>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Personalize the farm accent and header color scheme.
+                </p>
+              </div>
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-[var(--primary)]">
+                <Palette className="h-4 w-4" />
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {Object.values(THEME_PRESETS).map((t) => {
+                const isSelected = selectedTheme === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => handleThemeSelect(t.id)}
+                    className={`flex flex-col items-center gap-2 rounded-xl border p-3.5 text-center transition-all cursor-pointer ${
+                      isSelected
+                        ? 'border-[var(--primary)] bg-[var(--primary-soft)]/50 shadow-xs ring-2 ring-[var(--primary)]/20'
+                        : 'border-slate-200 hover:border-slate-300 bg-white'
+                    }`}
+                  >
+                    <span
+                      className="h-8 w-8 rounded-full shadow-sm ring-2 ring-white"
+                      style={{ backgroundColor: t.primary }}
+                    />
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-[var(--text-primary)] truncate">
+                        {t.name}
+                      </div>
+                      {isSelected && (
+                        <div className="mt-0.5 text-[10px] font-semibold text-[var(--primary)]">
+                          Active
+                        </div>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </section>
 

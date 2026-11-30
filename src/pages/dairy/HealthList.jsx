@@ -47,7 +47,7 @@ export default function HealthList({ species = 'Cow' }) {
           subtitle="Tap + Health record below to log vaccinations, treatments & due reminders."
         />
       ) : (
-        <div className="space-y-2.5">
+        <div className="space-y-2.5 sm:grid sm:grid-cols-2 sm:gap-3 sm:space-y-0">
           {records.map((rec) => (
             <div
               key={rec.id}
@@ -101,7 +101,7 @@ export default function HealthList({ species = 'Cow' }) {
         </div>
       )}
 
-      <div className="fixed right-4 bottom-5 z-20">
+      <div className="fixed right-4 bottom-5 sm:right-6 sm:bottom-6 z-20">
         <FloatingActionBtn
           icon={Plus}
           label="Health record"

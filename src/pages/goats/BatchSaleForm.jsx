@@ -107,7 +107,7 @@ export default function BatchSaleForm() {
           subtitle="Record bulk goat sales (count, weight, sale amount) and auto-sync to Finance Income."
         />
       ) : (
-        <div className="space-y-2.5">
+        <div className="space-y-2.5 sm:grid sm:grid-cols-2 sm:gap-3 sm:space-y-0">
           {batchSales.map((sale) => (
             <div
               key={sale.id}
@@ -151,7 +151,7 @@ export default function BatchSaleForm() {
         </div>
       )}
 
-      <div className="fixed right-4 bottom-5 z-20">
+      <div className="fixed right-4 bottom-5 sm:right-6 sm:bottom-6 z-20">
         <FloatingActionBtn
           icon={Plus}
           label="Batch sale"

@@ -17,6 +17,24 @@ const AuthContext = createContext(null);
 const LOCAL_USERS_KEY = 'farmmate_registered_users_v1';
 const LOCAL_SESSION_KEY = 'farmmate_active_session_v1';
 const CACHED_FB_USER_KEY = 'farmmate_cached_fb_user_v1';
+const SESSION_ACTIVE_KEY = 'farmmate_session_active_v1';
+
+function isSessionActive() {
+  try {
+    return sessionStorage.getItem(SESSION_ACTIVE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function setSessionActive(active) {
+  try {
+    if (active) sessionStorage.setItem(SESSION_ACTIVE_KEY, 'true');
+    else sessionStorage.removeItem(SESSION_ACTIVE_KEY);
+  } catch {
+    // ignore
+  }
+}
 
 function readCachedFbUser(uid) {
   try {
@@ -95,9 +113,16 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const isRegisteringRef = useRef(false);
+  const isLoggingInRef = useRef(false);
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) {
+      if (!isSessionActive()) {
+        localStorage.removeItem(LOCAL_SESSION_KEY);
+        setUser(null);
+        setLoading(false);
+        return;
+      }
       try {
         const saved = localStorage.getItem(LOCAL_SESSION_KEY);
         if (saved) {
@@ -117,22 +142,35 @@ export function AuthProvider({ children }) {
             });
           } else {
             localStorage.removeItem(LOCAL_SESSION_KEY);
+            setUser(null);
           }
+        } else {
+          setUser(null);
         }
       } catch {
         localStorage.removeItem(LOCAL_SESSION_KEY);
+        setUser(null);
       }
       setLoading(false);
       return;
     }
 
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
-      // If user is currently running register(), do not run background checks or signOut
-      if (isRegisteringRef.current) {
+      // If user is currently running register() or login(), do not run background checks or signOut
+      if (isRegisteringRef.current || isLoggingInRef.current) {
         return;
       }
       if (!fbUser) {
         writeCachedFbUser(null);
+        setUser(null);
+        setLoading(false);
+        return;
+      }
+
+      // If user opened the link/app afresh without active session in this visit, force login screen
+      if (!isSessionActive()) {
+        writeCachedFbUser(null);
+        await signOut(auth).catch(() => {});
         setUser(null);
         setLoading(false);
         return;
@@ -228,6 +266,7 @@ export function AuthProvider({ children }) {
         };
         await setDoc(doc(db, 'users', cred.user.uid), profile, { merge: true });
         // User must explicitly log in after registration
+        setSessionActive(false);
         await signOut(auth);
         writeCachedFbUser(null);
         setUser(null);
@@ -271,19 +310,38 @@ export function AuthProvider({ children }) {
     }
 
     if (isFirebaseConfigured && auth && db) {
+      isLoggingInRef.current = true;
+      setSessionActive(true);
       try {
         const cred = await signInWithEmailAndPassword(auth, cleanEmail, password);
         const userRef = doc(db, 'users', cred.user.uid);
-        const snap = await getDoc(userRef);
-        if (!snap.exists()) {
-          await signOut(auth);
-          throw new Error('Account not registered. Please create an account on the Register tab first.');
+        let snap = null;
+        try {
+          snap = await getDoc(userRef);
+        } catch (fetchErr) {
+          console.warn('Could not read user profile from firestore:', fetchErr);
         }
-        const data = snap.data();
-        if (data.active === false) {
+
+        let data = snap && snap.exists() ? snap.data() : null;
+
+        if (data && data.active === false) {
+          setSessionActive(false);
           await signOut(auth);
           throw new Error('This account has been deactivated. Please contact farm administrator.');
         }
+
+        if (!data) {
+          data = {
+            name: cred.user.displayName || cleanEmail.split('@')[0],
+            email: cleanEmail,
+            phone: '',
+            farmId: DEFAULT_FARM_ID,
+            active: true,
+            createdAt: serverTimestamp(),
+          };
+          await setDoc(userRef, data, { merge: true }).catch(() => {});
+        }
+
         const signedUser = {
           uid: cred.user.uid,
           email: cred.user.email || cleanEmail,
@@ -298,7 +356,10 @@ export function AuthProvider({ children }) {
         setUser(signedUser);
         return signedUser;
       } catch (err) {
+        setSessionActive(false);
         throw new Error(mapAuthError(err));
+      } finally {
+        isLoggingInRef.current = false;
       }
     }
 
@@ -326,6 +387,7 @@ export function AuthProvider({ children }) {
       active: true,
       isDemo: true,
     };
+    setSessionActive(true);
     localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(sessionUser));
     setUser(sessionUser);
     return sessionUser;
@@ -475,6 +537,7 @@ export function AuthProvider({ children }) {
   }
 
   async function logout() {
+    setSessionActive(false);
     localStorage.removeItem(LOCAL_SESSION_KEY);
     writeCachedFbUser(null);
     if (isFirebaseConfigured && auth) {

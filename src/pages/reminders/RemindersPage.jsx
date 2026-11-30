@@ -67,7 +67,7 @@ export default function RemindersPage() {
           subtitle="Upcoming breeding deliveries, vaccinations, and custom reminders appear here automatically."
         />
       ) : (
-        <div className="space-y-2.5">
+        <div className="space-y-2.5 sm:grid sm:grid-cols-2 sm:gap-3 sm:space-y-0">
           {filtered.map((rem) => {
             const diff = daysUntil(rem.dueDate);
             const isOverdue = !rem.isDone && diff !== null && diff < 0;
@@ -150,7 +150,7 @@ export default function RemindersPage() {
         </div>
       )}
 
-      <div className="fixed right-4 bottom-5 z-20">
+      <div className="fixed right-4 bottom-5 sm:right-6 sm:bottom-6 z-20">
         <FloatingActionBtn
           icon={Plus}
           label="Custom reminder"

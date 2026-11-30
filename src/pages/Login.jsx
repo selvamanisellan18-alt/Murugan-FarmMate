@@ -118,9 +118,9 @@ export default function Login() {
         <div className="mb-3 flex flex-col items-center justify-center gap-1 md:mb-4">
           <div className="flex items-center justify-center gap-2.5 md:gap-3">
             <img
-              src="/icons/farmmate-logo.jpg?v=2"
+              src="/icons/farmmate-logo.jpg?v=3"
               alt="Murugan FarmMate"
-              className="h-9 w-9 shrink-0 rounded-xl bg-white object-contain p-0.5 shadow-xs ring-1 ring-white/80 md:h-12 md:w-12 md:rounded-2xl md:p-1 md:shadow-sm"
+              className="h-9 w-9 shrink-0 rounded-full bg-white object-cover shadow-xs ring-1 ring-white/80 md:h-12 md:w-12 md:shadow-sm"
             />
             <h1
               className="rounded-full bg-white/65 px-3 py-0.5 text-sm font-bold tracking-tight whitespace-nowrap backdrop-blur-xs sm:text-base md:px-4 md:py-1 md:text-lg"

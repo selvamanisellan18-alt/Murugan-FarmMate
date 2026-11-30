@@ -63,7 +63,7 @@ export default function CowList({ species = 'Cow' }) {
           subtitle={`Tap "+ Add ${isGoat ? 'goat' : 'cow'}" below to register one.`}
         />
       ) : (
-        <div className="space-y-2.5">
+        <div className="space-y-2.5 sm:grid sm:grid-cols-2 sm:gap-3 sm:space-y-0">
           {filtered.map((animal) => (
             <button
               key={animal.id}
@@ -110,7 +110,7 @@ export default function CowList({ species = 'Cow' }) {
         </div>
       )}
 
-      <div className="fixed right-4 bottom-5 z-20">
+      <div className="fixed right-4 bottom-5 sm:right-6 sm:bottom-6 z-20">
         <FloatingActionBtn
           icon={Plus}
           label={isGoat ? 'Add goat' : 'Add cow'}

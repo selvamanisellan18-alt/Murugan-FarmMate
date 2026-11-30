@@ -4,6 +4,7 @@ import { Share2 } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { FarmDataProvider } from './context/FarmDataContext';
 import { ToastProvider } from './context/ToastContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { applyTheme, getSavedThemeId } from './config/theme';
 import AppHeader from './components/layout/AppHeader';
 import SideDrawer from './components/layout/SideDrawer';
@@ -130,6 +131,8 @@ function AppShell() {
       <SideDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
+        currentTheme={themeId}
+        onThemeChange={setThemeId}
       />
 
       <main className="mx-auto max-w-md p-3 md:max-w-3xl md:px-5 lg:max-w-5xl">
@@ -163,30 +166,32 @@ function AppShell() {
 export default function App() {
   return (
     <BrowserRouter>
-      <ToastProvider>
-        <AuthProvider>
-          <Routes>
-            <Route
-              path="/login"
-              element={
-                <PublicOnlyRoute>
-                  <Login />
-                </PublicOnlyRoute>
-              }
-            />
-            <Route
-              path="/*"
-              element={
-                <ProtectedRoute>
-                  <FarmDataProvider>
-                    <AppShell />
-                  </FarmDataProvider>
-                </ProtectedRoute>
-              }
-            />
-          </Routes>
-        </AuthProvider>
-      </ToastProvider>
+      <LanguageProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <Routes>
+              <Route
+                path="/login"
+                element={
+                  <PublicOnlyRoute>
+                    <Login />
+                  </PublicOnlyRoute>
+                }
+              />
+              <Route
+                path="/*"
+                element={
+                  <ProtectedRoute>
+                    <FarmDataProvider>
+                      <AppShell />
+                    </FarmDataProvider>
+                  </ProtectedRoute>
+                }
+              />
+            </Routes>
+          </AuthProvider>
+        </ToastProvider>
+      </LanguageProvider>
     </BrowserRouter>
   );
 }

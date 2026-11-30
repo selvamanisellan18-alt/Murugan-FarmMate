@@ -28,13 +28,13 @@ export default function GoatLayout() {
   const activeTab = GOAT_TABS.some((t) => t.id === tabParam) ? tabParam : 'goats';
 
   return (
-    <div className="-mx-3 -mt-3">
+    <div className="-mx-3 -mt-3 md:-mx-5">
       <SubTabBar
         tabs={GOAT_TABS}
         activeTab={activeTab}
         onChange={(tab) => setSearchParams({ tab }, { replace: true })}
       />
-      <div className="px-3 pt-4">
+      <div className="px-3 pt-4 md:px-5">
         {activeTab === 'goats' && <CowList species="Goat" />}
         {activeTab === 'milk' && <MilkLog species="Goat" />}
         {activeTab === 'breeding' && <BreedingList species="Goat" />}

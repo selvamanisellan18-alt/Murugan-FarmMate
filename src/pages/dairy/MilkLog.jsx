@@ -124,7 +124,7 @@ export default function MilkLog({ species = 'Cow' }) {
           subtitle={`Tap "Daily total" to enter the morning and evening total for all ${species.toLowerCase()}s.`}
         />
       ) : (
-        <div className="space-y-2.5">
+        <div className="space-y-2.5 sm:grid sm:grid-cols-2 sm:gap-3 sm:space-y-0">
           {filteredLogs.map((log) => (
             <div
               key={log.id}
@@ -177,7 +177,7 @@ export default function MilkLog({ species = 'Cow' }) {
       )}
 
       {/* Vertically stacked FABs matching screenshot */}
-      <div className="fixed right-4 bottom-5 z-20 flex flex-col items-end gap-2.5">
+      <div className="fixed right-4 bottom-5 sm:right-6 sm:bottom-6 z-20 flex flex-col items-end gap-2.5">
         <button
           type="button"
           onClick={() => navigate(`${basePath}/milk/new?mode=individual&date=${selectedDate}`)}
